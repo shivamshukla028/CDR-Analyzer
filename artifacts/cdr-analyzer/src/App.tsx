@@ -1,0 +1,124 @@
+import { Switch, Route, Router as WouterRouter, Link, useLocation } from "wouter";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { useLayoutEffect } from "react";
+import { Activity, Network, FileSpreadsheet, HardDrive, BarChart2, Crosshair, UploadCloud } from "lucide-react";
+import Dashboard from "@/pages/dashboard";
+import CdrRecords from "@/pages/cdr-records";
+import IpdrRecords from "@/pages/ipdr-records";
+import NetworkGraphPage from "@/pages/network-graph";
+import Analysis from "@/pages/analysis";
+import Targets from "@/pages/targets";
+import Upload from "@/pages/upload";
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, staleTime: 30_000 } }
+});
+
+const NAV_ITEMS = [
+  { href: "/", label: "Dashboard", icon: Activity },
+  { href: "/cdr", label: "CDR Records", icon: FileSpreadsheet },
+  { href: "/ipdr", label: "IPDR Records", icon: HardDrive },
+  { href: "/network", label: "Network Graph", icon: Network },
+  { href: "/analysis", label: "Analysis", icon: BarChart2 },
+  { href: "/targets", label: "Targets", icon: Crosshair },
+  { href: "/upload", label: "Data Import", icon: UploadCloud },
+];
+
+function Shell({ children }: { children: React.ReactNode }) {
+  const [location] = useLocation();
+
+  return (
+    <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
+      {/* Sidebar */}
+      <nav className="w-56 border-r border-border bg-card flex flex-col shrink-0">
+        <div className="h-14 flex items-center px-4 border-b border-border gap-2.5">
+          <div className="p-1.5 rounded bg-primary/15">
+            <Activity className="w-4 h-4 text-primary" />
+          </div>
+          <div>
+            <p className="text-sm font-bold font-mono tracking-widest text-primary leading-none">CEREBRO</p>
+            <p className="text-[9px] text-muted-foreground font-mono tracking-widest mt-0.5">CDR / IPDR ANALYSIS</p>
+          </div>
+        </div>
+
+        <div className="flex-1 py-3 flex flex-col gap-0.5 px-2 overflow-y-auto">
+          {NAV_ITEMS.map((item) => {
+            const isActive = item.href === "/" ? location === "/" : location.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-mono font-medium transition-colors ${
+                  isActive
+                    ? "bg-primary/15 text-primary border border-primary/20"
+                    : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground border border-transparent"
+                }`}
+              >
+                <item.icon className="w-3.5 h-3.5 shrink-0" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+
+        <div className="px-4 py-3 border-t border-border">
+          <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">Intelligence Platform</p>
+        </div>
+      </nav>
+
+      {/* Main content */}
+      <main className="flex-1 overflow-auto bg-background">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <div className="flex items-center justify-center h-full">
+      <div className="text-center">
+        <p className="text-4xl font-mono font-bold text-muted-foreground/20">404</p>
+        <p className="text-sm text-muted-foreground mt-2">Page not found</p>
+      </div>
+    </div>
+  );
+}
+
+function Router() {
+  return (
+    <Shell>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/cdr" component={CdrRecords} />
+        <Route path="/ipdr" component={IpdrRecords} />
+        <Route path="/network" component={NetworkGraphPage} />
+        <Route path="/analysis" component={Analysis} />
+        <Route path="/targets" component={Targets} />
+        <Route path="/upload" component={Upload} />
+        <Route component={NotFound} />
+      </Switch>
+    </Shell>
+  );
+}
+
+function App() {
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("dark");
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+          <Router />
+        </WouterRouter>
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

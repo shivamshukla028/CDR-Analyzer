@@ -3,20 +3,32 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CDR & IPDR Analysis Tool API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: upload
+    description: File upload operations
+  - name: cdr
+    description: Call Detail Records
+  - name: ipdr
+    description: IP Detail Records
+  - name: analysis
+    description: Analysis and aggregation
+  - name: targets
+    description: Target management
+  - name: export
+    description: Export operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +36,410 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /upload/cdr:
+    post:
+      operationId: uploadCdr
+      tags: [upload]
+      summary: Upload CDR file (CSV/Excel/JSON)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/CdrUploadForm"
+      responses:
+        "200":
+          description: Upload result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadResult"
+
+  /upload/ipdr:
+    post:
+      operationId: uploadIpdr
+      tags: [upload]
+      summary: Upload IPDR file (CSV/Excel/JSON)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/IpdrUploadForm"
+      responses:
+        "200":
+          description: Upload result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadResult"
+
+  /records/cdr:
+    get:
+      operationId: listCdrRecords
+      tags: [cdr]
+      summary: List CDR records with filtering
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: caller
+          in: query
+          schema:
+            type: string
+        - name: callee
+          in: query
+          schema:
+            type: string
+        - name: call_type
+          in: query
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          schema:
+            type: string
+        - name: date_to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated CDR records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CdrListResponse"
+    delete:
+      operationId: clearCdrRecords
+      tags: [cdr]
+      summary: Clear all CDR records
+      responses:
+        "200":
+          description: Cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /records/ipdr:
+    get:
+      operationId: listIpdrRecords
+      tags: [ipdr]
+      summary: List IPDR records with filtering
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: src_ip
+          in: query
+          schema:
+            type: string
+        - name: dst_ip
+          in: query
+          schema:
+            type: string
+        - name: protocol
+          in: query
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          schema:
+            type: string
+        - name: date_to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Paginated IPDR records
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/IpdrListResponse"
+    delete:
+      operationId: clearIpdrRecords
+      tags: [ipdr]
+      summary: Clear all IPDR records
+      responses:
+        "200":
+          description: Cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /analysis/summary:
+    get:
+      operationId: getAnalysisSummary
+      tags: [analysis]
+      summary: Dashboard summary statistics
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisSummary"
+
+  /analysis/network:
+    get:
+      operationId: getNetworkGraph
+      tags: [analysis]
+      summary: Network graph data (nodes and edges for call/IP graph)
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [cdr, ipdr]
+            default: cdr
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+      responses:
+        "200":
+          description: Network graph
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NetworkGraph"
+
+  /analysis/timeline:
+    get:
+      operationId: getTimeline
+      tags: [analysis]
+      summary: Activity timeline (calls/sessions over time)
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [cdr, ipdr, both]
+            default: both
+        - name: granularity
+          in: query
+          schema:
+            type: string
+            enum: [hour, day, week, month]
+            default: day
+      responses:
+        "200":
+          description: Timeline data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TimelineResponse"
+
+  /analysis/frequency:
+    get:
+      operationId: getFrequencyAnalysis
+      tags: [analysis]
+      summary: Frequency analysis - top callers, callees, IPs, protocols
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [cdr, ipdr]
+            default: cdr
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: Frequency data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FrequencyResponse"
+
+  /analysis/anomalies:
+    get:
+      operationId: getAnomalies
+      tags: [analysis]
+      summary: Detect anomalies (unusual call patterns, high-volume IPs, odd hours)
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [cdr, ipdr, both]
+            default: both
+      responses:
+        "200":
+          description: Anomaly list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnomalyResponse"
+
+  /analysis/top-contacts:
+    get:
+      operationId: getTopContacts
+      tags: [analysis]
+      summary: Top communication pairs and most active endpoints
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [cdr, ipdr]
+            default: cdr
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Top contacts
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TopContactsResponse"
+
+  /targets:
+    get:
+      operationId: listTargets
+      tags: [targets]
+      summary: List tracked targets (phone numbers / IPs under investigation)
+      responses:
+        "200":
+          description: Target list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TargetListResponse"
+    post:
+      operationId: createTarget
+      tags: [targets]
+      summary: Add a target for tracking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TargetInput"
+      responses:
+        "201":
+          description: Target created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Target"
+
+  /targets/{id}:
+    delete:
+      operationId: deleteTarget
+      tags: [targets]
+      summary: Remove a target
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /export/cdr:
+    get:
+      operationId: exportCdr
+      tags: [export]
+      summary: Export CDR records as CSV
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: caller
+          in: query
+          schema:
+            type: string
+        - name: callee
+          in: query
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          schema:
+            type: string
+        - name: date_to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+
+  /export/ipdr:
+    get:
+      operationId: exportIpdr
+      tags: [export]
+      summary: Export IPDR records as CSV
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: src_ip
+          in: query
+          schema:
+            type: string
+        - name: date_from
+          in: query
+          schema:
+            type: string
+        - name: date_to
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: CSV file
+          content:
+            text/csv:
+              schema:
+                type: string
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +447,440 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    CdrUploadForm:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required: [file]
+
+    IpdrUploadForm:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required: [file]
+
+    UploadResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        recordsImported:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+        message:
+          type: string
+      required: [success, recordsImported, message]
+
+    DeleteResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        deleted:
+          type: integer
+      required: [success, deleted]
+
+    CdrRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        caller:
+          type: string
+        callee:
+          type: string
+        call_type:
+          type: string
+          enum: [voice, sms, data, video]
+        duration:
+          type: integer
+          description: Duration in seconds
+        timestamp:
+          type: string
+        imei:
+          type: string
+        imsi:
+          type: string
+        cell_tower:
+          type: string
+        location:
+          type: string
+        roaming:
+          type: boolean
+        created_at:
+          type: string
+      required: [id, caller, callee, call_type, duration, timestamp]
+
+    IpdrRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        src_ip:
+          type: string
+        dst_ip:
+          type: string
+        src_port:
+          type: integer
+        dst_port:
+          type: integer
+        protocol:
+          type: string
+        bytes_in:
+          type: integer
+        bytes_out:
+          type: integer
+        session_start:
+          type: string
+        session_end:
+          type: string
+        user_id:
+          type: string
+        application:
+          type: string
+        domain:
+          type: string
+        created_at:
+          type: string
+      required: [id, src_ip, dst_ip, protocol, bytes_in, bytes_out, session_start]
+
+    CdrListResponse:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/CdrRecord"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required: [records, total, page, limit, totalPages]
+
+    IpdrListResponse:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/IpdrRecord"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required: [records, total, page, limit, totalPages]
+
+    AnalysisSummary:
+      type: object
+      properties:
+        cdrCount:
+          type: integer
+        ipdrCount:
+          type: integer
+        targetCount:
+          type: integer
+        uniqueCallers:
+          type: integer
+        uniqueCallees:
+          type: integer
+        uniqueSrcIps:
+          type: integer
+        uniqueDstIps:
+          type: integer
+        totalCallDuration:
+          type: integer
+        totalBytesTransferred:
+          type: integer
+        anomalyCount:
+          type: integer
+        dateRangeCdr:
+          type: object
+          properties:
+            from:
+              type: string
+            to:
+              type: string
+        dateRangeIpdr:
+          type: object
+          properties:
+            from:
+              type: string
+            to:
+              type: string
+        callTypeBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              type:
+                type: string
+              count:
+                type: integer
+            required: [type, count]
+        protocolBreakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              protocol:
+                type: string
+              count:
+                type: integer
+            required: [protocol, count]
+      required: [cdrCount, ipdrCount, targetCount, uniqueCallers, uniqueCallees, uniqueSrcIps, uniqueDstIps, totalCallDuration, totalBytesTransferred, anomalyCount, callTypeBreakdown, protocolBreakdown]
+
+    NetworkNode:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum: [caller, callee, ip, target]
+        callCount:
+          type: integer
+        isTarget:
+          type: boolean
+      required: [id, label, type, callCount, isTarget]
+
+    NetworkEdge:
+      type: object
+      properties:
+        source:
+          type: string
+        target:
+          type: string
+        weight:
+          type: integer
+        totalDuration:
+          type: integer
+        totalBytes:
+          type: integer
+      required: [source, target, weight]
+
+    NetworkGraph:
+      type: object
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/NetworkNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/NetworkEdge"
+        totalNodes:
+          type: integer
+        totalEdges:
+          type: integer
+      required: [nodes, edges, totalNodes, totalEdges]
+
+    TimelinePoint:
+      type: object
+      properties:
+        date:
+          type: string
+        cdrCount:
+          type: integer
+        ipdrCount:
+          type: integer
+        totalDuration:
+          type: integer
+        totalBytes:
+          type: integer
+      required: [date, cdrCount, ipdrCount, totalDuration, totalBytes]
+
+    TimelineResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/TimelinePoint"
+        granularity:
+          type: string
+      required: [data, granularity]
+
+    FrequencyItem:
+      type: object
+      properties:
+        value:
+          type: string
+        count:
+          type: integer
+        totalDuration:
+          type: integer
+        totalBytes:
+          type: integer
+        isTarget:
+          type: boolean
+      required: [value, count, isTarget]
+
+    FrequencyResponse:
+      type: object
+      properties:
+        topCallers:
+          type: array
+          items:
+            $ref: "#/components/schemas/FrequencyItem"
+        topCallees:
+          type: array
+          items:
+            $ref: "#/components/schemas/FrequencyItem"
+        topSrcIps:
+          type: array
+          items:
+            $ref: "#/components/schemas/FrequencyItem"
+        topDstIps:
+          type: array
+          items:
+            $ref: "#/components/schemas/FrequencyItem"
+        topDomains:
+          type: array
+          items:
+            $ref: "#/components/schemas/FrequencyItem"
+        topProtocols:
+          type: array
+          items:
+            $ref: "#/components/schemas/FrequencyItem"
+      required: [topCallers, topCallees, topSrcIps, topDstIps, topDomains, topProtocols]
+
+    Anomaly:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [unusual_hour, high_frequency, large_transfer, repeated_contact, new_endpoint, location_jump]
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        description:
+          type: string
+        endpoint:
+          type: string
+        count:
+          type: integer
+        detectedAt:
+          type: string
+        recordType:
+          type: string
+          enum: [cdr, ipdr]
+      required: [id, type, severity, description, endpoint, count, detectedAt, recordType]
+
+    AnomalyResponse:
+      type: object
+      properties:
+        anomalies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Anomaly"
+        total:
+          type: integer
+        bySeverity:
+          type: object
+          properties:
+            critical:
+              type: integer
+            high:
+              type: integer
+            medium:
+              type: integer
+            low:
+              type: integer
+      required: [anomalies, total, bySeverity]
+
+    ContactPair:
+      type: object
+      properties:
+        a:
+          type: string
+        b:
+          type: string
+        contactCount:
+          type: integer
+        totalDuration:
+          type: integer
+        totalBytes:
+          type: integer
+        firstSeen:
+          type: string
+        lastSeen:
+          type: string
+      required: [a, b, contactCount, totalDuration, totalBytes]
+
+    TopContactsResponse:
+      type: object
+      properties:
+        pairs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContactPair"
+        mostActive:
+          type: array
+          items:
+            $ref: "#/components/schemas/FrequencyItem"
+      required: [pairs, mostActive]
+
+    Target:
+      type: object
+      properties:
+        id:
+          type: string
+        value:
+          type: string
+        type:
+          type: string
+          enum: [phone, ip, imei, imsi]
+        label:
+          type: string
+        notes:
+          type: string
+        createdAt:
+          type: string
+      required: [id, value, type, createdAt]
+
+    TargetInput:
+      type: object
+      properties:
+        value:
+          type: string
+        type:
+          type: string
+          enum: [phone, ip, imei, imsi]
+        label:
+          type: string
+        notes:
+          type: string
+      required: [value, type]
+
+    TargetListResponse:
+      type: object
+      properties:
+        targets:
+          type: array
+          items:
+            $ref: "#/components/schemas/Target"
+        total:
+          type: integer
+      required: [targets, total]

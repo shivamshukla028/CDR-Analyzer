@@ -1,0 +1,1 @@
+- [Timeline SQL fix](timeline-sql-fix.md) — Drizzle/PG rejects parameterized date_trunc/to_char format strings; use sql.raw() for those literals.
