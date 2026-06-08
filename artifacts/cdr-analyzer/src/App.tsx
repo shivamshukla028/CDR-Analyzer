@@ -2,8 +2,8 @@ import { Switch, Route, Router as WouterRouter, Link, useLocation } from "wouter
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { useLayoutEffect } from "react";
-import { Activity, Network, FileSpreadsheet, HardDrive, BarChart2, Crosshair, UploadCloud } from "lucide-react";
+import { useLayoutEffect, useState } from "react";
+import { Activity, Network, FileSpreadsheet, HardDrive, BarChart2, Crosshair, UploadCloud, Map, FileText } from "lucide-react";
 import Dashboard from "@/pages/dashboard";
 import CdrRecords from "@/pages/cdr-records";
 import IpdrRecords from "@/pages/ipdr-records";
@@ -11,6 +11,8 @@ import NetworkGraphPage from "@/pages/network-graph";
 import Analysis from "@/pages/analysis";
 import Targets from "@/pages/targets";
 import Upload from "@/pages/upload";
+import MapPage from "@/pages/map";
+import { ReportDialog } from "@/components/report-dialog";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30_000 } }
@@ -21,6 +23,7 @@ const NAV_ITEMS = [
   { href: "/cdr", label: "CDR Records", icon: FileSpreadsheet },
   { href: "/ipdr", label: "IPDR Records", icon: HardDrive },
   { href: "/network", label: "Network Graph", icon: Network },
+  { href: "/map", label: "Geo Map", icon: Map },
   { href: "/analysis", label: "Analysis", icon: BarChart2 },
   { href: "/targets", label: "Targets", icon: Crosshair },
   { href: "/upload", label: "Data Import", icon: UploadCloud },
@@ -28,6 +31,7 @@ const NAV_ITEMS = [
 
 function Shell({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
+  const [reportOpen, setReportOpen] = useState(false);
 
   return (
     <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
@@ -63,8 +67,16 @@ function Shell({ children }: { children: React.ReactNode }) {
           })}
         </div>
 
-        <div className="px-4 py-3 border-t border-border">
-          <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest">Intelligence Platform</p>
+        {/* Report button at bottom */}
+        <div className="px-2 py-3 border-t border-border space-y-2">
+          <button
+            onClick={() => setReportOpen(true)}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-md text-xs font-mono font-medium text-amber-400 border border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10 transition-colors"
+          >
+            <FileText className="w-3.5 h-3.5 shrink-0" />
+            Generate Report
+          </button>
+          <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest px-1">Intelligence Platform</p>
         </div>
       </nav>
 
@@ -72,6 +84,8 @@ function Shell({ children }: { children: React.ReactNode }) {
       <main className="flex-1 overflow-auto bg-background">
         {children}
       </main>
+
+      <ReportDialog open={reportOpen} onClose={() => setReportOpen(false)} />
     </div>
   );
 }
@@ -95,6 +109,7 @@ function Router() {
         <Route path="/cdr" component={CdrRecords} />
         <Route path="/ipdr" component={IpdrRecords} />
         <Route path="/network" component={NetworkGraphPage} />
+        <Route path="/map" component={MapPage} />
         <Route path="/analysis" component={Analysis} />
         <Route path="/targets" component={Targets} />
         <Route path="/upload" component={Upload} />

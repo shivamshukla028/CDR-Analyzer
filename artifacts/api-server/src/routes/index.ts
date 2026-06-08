@@ -5,6 +5,7 @@ import cdrRouter from "./cdr";
 import ipdrRouter from "./ipdr";
 import targetsRouter from "./targets";
 import analysisRouter from "./analysis";
+import reportRouter from "./report";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(cdrRouter);
 router.use(ipdrRouter);
 router.use(targetsRouter);
 router.use(analysisRouter);
+router.use(reportRouter);
 
 export default router;

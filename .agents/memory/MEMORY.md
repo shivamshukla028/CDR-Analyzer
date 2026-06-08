@@ -1,1 +1,2 @@
 - [Timeline SQL fix](timeline-sql-fix.md) — Drizzle/PG rejects parameterized date_trunc/to_char format strings; use sql.raw() for those literals.
+- [PDFKit esbuild externals](pdfkit-esbuild.md) — pdfkit must be marked external in build.mjs; it reads font .afm files relative to its own __dirname at runtime.
