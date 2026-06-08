@@ -73,7 +73,7 @@ router.get("/report/generate", async (req, res) => {
       info: {
         Title: title,
         Author: investigator,
-        Creator: "CEREBRO Intelligence Platform",
+        Creator: "Qyntraix Cyber Defense — CDR/IPDR Intelligence Platform",
         CreationDate: new Date(),
       },
     };
@@ -94,7 +94,7 @@ router.get("/report/generate", async (req, res) => {
 
     const doc = new PDFDocument(docOptions);
 
-    const filename = `cerebro_report_${new Date().toISOString().slice(0, 10)}.pdf`;
+    const filename = `qyntraix_cdr_report_${new Date().toISOString().slice(0, 10)}.pdf`;
     res.setHeader("Content-Type", "application/pdf");
     res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
     doc.pipe(res);
@@ -102,8 +102,9 @@ router.get("/report/generate", async (req, res) => {
     // ── COVER PAGE ──────────────────────────────────────────────────────────
     const W = doc.page.width;
     doc.rect(0, 0, W, 200).fill("#0d1b2a");
-    doc.fillColor("#3b82f6").fontSize(32).font("Helvetica-Bold").text("CEREBRO", 50, 60);
-    doc.fillColor("#94a3b8").fontSize(11).font("Helvetica").text("CDR & IPDR INTELLIGENCE ANALYSIS PLATFORM", 50, 100);
+    doc.fillColor("#3b82f6").fontSize(32).font("Helvetica-Bold").text("QYNTRAIX", 50, 55);
+    doc.fillColor("#60a5fa").fontSize(13).font("Helvetica-Bold").text("CYBER DEFENSE", 50, 93);
+    doc.fillColor("#94a3b8").fontSize(10).font("Helvetica").text("CDR & IPDR INTELLIGENCE ANALYSIS PLATFORM  |  SECURING BEYOND LIMITS", 50, 113);
     doc.moveDown(0.5);
     doc.fillColor("#ffffff").fontSize(18).font("Helvetica-Bold").text(title, 50, 130, { width: W - 100 });
 

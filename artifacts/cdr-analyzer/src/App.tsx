@@ -37,13 +37,16 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex h-screen w-full bg-background text-foreground overflow-hidden">
       {/* Sidebar */}
       <nav className="w-56 border-r border-border bg-card flex flex-col shrink-0">
-        <div className="h-14 flex items-center px-4 border-b border-border gap-2.5">
-          <div className="p-1.5 rounded bg-primary/15">
-            <Activity className="w-4 h-4 text-primary" />
-          </div>
-          <div>
-            <p className="text-sm font-bold font-mono tracking-widest text-primary leading-none">CEREBRO</p>
-            <p className="text-[9px] text-muted-foreground font-mono tracking-widest mt-0.5">CDR / IPDR ANALYSIS</p>
+        <div className="h-16 flex items-center px-3 border-b border-border gap-2.5">
+          <img
+            src="/qyntraix-logo.png"
+            alt="Qyntraix"
+            className="w-9 h-9 rounded object-cover shrink-0"
+          />
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold font-mono tracking-widest text-primary leading-none truncate">QYNTRAIX</p>
+            <p className="text-[8.5px] text-blue-400/80 font-mono tracking-widest mt-0.5 truncate">CYBER DEFENSE</p>
+            <p className="text-[7.5px] text-muted-foreground/50 font-mono tracking-widest mt-0.5 truncate">CDR / IPDR ANALYSIS</p>
           </div>
         </div>
 
@@ -76,7 +79,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             <FileText className="w-3.5 h-3.5 shrink-0" />
             Generate Report
           </button>
-          <p className="text-[9px] font-mono text-muted-foreground/50 uppercase tracking-widest px-1">Intelligence Platform</p>
+          <p className="text-[8px] font-mono text-muted-foreground/40 uppercase tracking-widest px-1">Securing Beyond Limits</p>
         </div>
       </nav>
 
